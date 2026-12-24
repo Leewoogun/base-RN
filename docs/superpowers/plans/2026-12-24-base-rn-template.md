@@ -36,6 +36,8 @@ Expo 기본 템플릿에서는 아이콘 이미지만 가져오고 설정은 직
 - Create: `.prettierignore`
 - Create: `jest.config.js`
 - Create: `jest.setup.js`
+- Create: `.vscode/settings.json`
+- Create: `.vscode/extensions.json`
 
 
 - [ ] **Step 1: 아이콘 가져오기**
@@ -269,6 +271,25 @@ module.exports = {
 process.env.EXPO_PUBLIC_API_URL = 'https://api.test';
 ```
 
+`.vscode/settings.json`
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "typescript.tsdk": "node_modules/typescript/lib"
+}
+```
+
+`.vscode/extensions.json`
+
+```json
+{
+  "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "expo.vscode-expo-tools"]
+}
+```
+
 
 - [ ] **Step 3: 설치**
 
@@ -297,7 +318,7 @@ Run: `git status --short`
 Expected: `.env`와 `node_modules`가 목록에 없다.
 
 ```bash
-git add package.json package-lock.json tsconfig.json app.config.ts .gitignore .env.example .prettierrc.json .prettierignore jest.config.js jest.setup.js assets
+git add package.json package-lock.json tsconfig.json app.config.ts .gitignore .env.example .prettierrc.json .prettierignore jest.config.js jest.setup.js .vscode assets
 git commit -m "chore: Expo 프로젝트 뼈대 추가" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 ```
 
@@ -2226,7 +2247,7 @@ git commit -m "feat: 라우트와 인증 분기 추가" -m "Co-Authored-By: Clau
 
 ### Task 9: 의존 규칙 강제
 
-스펙 3장의 규칙을 ESLint로 막고, 규칙이 실제로 동작하는지 테스트한다.
+스펙 3장의 의존 규칙과 `any` 타입 금지를 ESLint로 강제하고, 규칙이 실제로 동작하는지 테스트한다.
 
 **Files:**
 - Test: `scripts/boundaries.test.mjs`
@@ -2279,6 +2300,16 @@ test('허용된 방향은 통과', async () => {
   assert.deepEqual(await brokenRules('src/features/auth/x.ts', '@/shared/ui'), []);
   assert.deepEqual(await brokenRules('src/features/auth/x.ts', './types'), []);
 });
+
+test('any 타입 금지', async () => {
+  const [result] = await eslint.lintText('export const x: any = 1;\n', {
+    filePath: 'src/shared/x.ts',
+  });
+  assert.deepEqual(
+    result.messages.map((m) => m.ruleId),
+    ['@typescript-eslint/no-explicit-any'],
+  );
+});
 ```
 
 
@@ -2314,6 +2345,7 @@ module.exports = defineConfig([
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
       'import/no-restricted-paths': [
         'error',
         {
@@ -2364,7 +2396,7 @@ module.exports = defineConfig([
 - [ ] **Step 4: 통과 확인**
 
 Run: `npm run test:boundaries` 그리고 `npm run lint`
-Expected: 테스트 5개 PASS, 린트 에러 없음
+Expected: 테스트 6개 PASS, 린트 에러 없음
 
 
 - [ ] **Step 5: 커밋**
@@ -2449,7 +2481,7 @@ src/shared    공통 코드
 - [ ] **Step 2: 전체 검사**
 
 Run: `npm run format && npm run typecheck && npm run lint && npm test`
-Expected: Jest 44개와 경계 규칙 5개 PASS, 에러 없음
+Expected: Jest 44개와 린트 규칙 6개 PASS, 에러 없음
 
 
 - [ ] **Step 3: Android 확인**
