@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ActivityIndicator, FlatList } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
-import { Button, EmptyView, ErrorView, LoadingView, Screen } from '@/shared/ui';
-import { getErrorMessage } from '@/shared/utils/error-message';
+import { useProducts } from '@/api/products';
+import { useTheme } from '@/theme';
+import { Button, EmptyView, ErrorView, LoadingView, Screen } from '@/designsystem';
+import { getErrorMessage } from '@/utils/error-message';
 
 import { ProductListItem } from '../components/product-list-item';
-import { useProducts } from '../hooks/use-products';
 
 type Props = { onSelectProduct: (id: number) => void };
 

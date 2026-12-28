@@ -15,7 +15,8 @@
 | Expo Router | Navigation Compose | 화면 이동 |
 | TanStack Query | Repository의 캐시 + `UiState` | 서버 데이터 조회와 캐시 |
 | Zustand | 싱글턴 `StateFlow` 홀더 | 앱 전역 상태 |
-| `apiClient` (직접 작성) | Retrofit + OkHttp `Authenticator` | API 호출, 토큰 갱신 |
+| Axios | OkHttp + JSON 컨버터 | HTTP 통신, JSON 파싱 |
+| `apiClient` (Axios를 감싼 코드) | OkHttp `Interceptor`, `Authenticator` | 토큰 첨부와 갱신, 에러 통일 |
 | Zod | kotlinx.serialization + 값 검증 | 데이터가 예상한 모양인지 확인 |
 | React Hook Form | 폼 전용 상태 홀더 | 입력값과 에러 관리 |
 | expo-secure-store | Keystore로 암호화한 저장소 | 토큰 보관 |
@@ -195,9 +196,9 @@ const { data, isPending, error, refetch } = useQuery({
 
 서버 데이터를 Zustand에 복사하지 마세요. 원본이 둘이 되어 서로 어긋납니다.
 
-### apiClient
+### Axios와 apiClient
 
-`src/shared/api/api-client.ts`에 직접 만든 코드입니다.
+실제 통신과 JSON 파싱은 **Axios**가 합니다. `src/api/client/api-client.ts`는 그것을 감싸 토큰과 에러 처리를 더한 코드입니다. 화면이나 기능에서는 Axios를 직접 부르지 말고 `apiClient`를 쓰세요.
 
 | OkHttp / Retrofit | 여기서는 |
 |---|---|
@@ -233,7 +234,7 @@ type Product = z.infer<typeof productSchema>; // data class를 따로 쓰지 않
 
 | Compose | 이 템플릿 |
 |---|---|
-| `Color.kt`, `Type.kt` | `src/shared/theme/tokens.ts` |
+| `Color.kt`, `Type.kt` | `src/theme/tokens.ts` |
 | `MaterialTheme.colorScheme.primary` | `useTheme().colors.primary` |
 | `isSystemInDarkTheme()` | `useColorScheme()` |
 | `16.dp`, `16.sp` | `16` (단위를 적지 않음) |
@@ -261,16 +262,16 @@ type Product = z.infer<typeof productSchema>; // data class를 따로 쓰지 않
 | 순서 | 파일 | 안드로이드로 치면 |
 |---|---|---|
 | 1. 입력 검증 | `login-form.tsx` | Composable + 폼 상태 |
-| 2. 로그인 요청 | `use-login.ts` | `viewModel.login()` |
+| 2. 로그인 요청 | `auth-queries.ts`의 `useLogin` | `viewModel.login()` |
 | 3. API 호출 | `auth-api.ts` → `api-client.ts` | Retrofit 서비스 → OkHttp |
 | 4. 토큰 저장 | `session-store.ts` | `SessionManager` + 암호화 저장소 |
 | 5. 화면 전환 | `src/app/_layout.tsx` | `NavHost`가 상태를 보고 그래프 교체 |
 
 ## 읽는 순서
 
-1. `src/features/products/`: 조회 화면의 기본 형태
+1. `src/features/products/`와 `src/api/products/`: 조회 화면과 그 데이터
 2. `src/app/`: 화면 연결 방식
 3. `src/features/auth/`: 폼과 등록 요청
-4. `src/shared/api/api-client.ts`: 가장 복잡한 코드이므로 마지막에
+4. `src/api/client/api-client.ts`: 가장 복잡한 코드이므로 마지막에
 
 공식 문서: [React](https://ko.react.dev) · [Expo](https://docs.expo.dev) · [TanStack Query](https://tanstack.com/query/latest) · [Zustand](https://zustand.docs.pmnd.rs) · [Zod](https://zod.dev) · [React Hook Form](https://react-hook-form.com)

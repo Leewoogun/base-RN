@@ -1,12 +1,12 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 
-import { ApiError } from '@/shared/api';
-import { useTheme } from '@/shared/theme';
-import { Screen, Text } from '@/shared/ui';
-import { getErrorMessage } from '@/shared/utils/error-message';
+import { useLogin } from '@/api/auth';
+import { ApiError } from '@/api/client';
+import { useTheme } from '@/theme';
+import { Screen, Text } from '@/designsystem';
+import { getErrorMessage } from '@/utils/error-message';
 
 import { LoginForm } from '../components/login-form';
-import { useLogin } from '../hooks/use-login';
 
 function loginErrorMessage(error: unknown) {
   const rejected =

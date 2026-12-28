@@ -1,13 +1,16 @@
 import { Image } from 'expo-image';
 import { ScrollView, StyleSheet } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
-import { ErrorView, LoadingView, Screen, Text } from '@/shared/ui';
-import { getErrorMessage } from '@/shared/utils/error-message';
+import { useProduct } from '@/api/products';
+import { useTheme } from '@/theme';
+import { ErrorView, LoadingView, Screen, Text } from '@/designsystem';
+import { getErrorMessage } from '@/utils/error-message';
 
-import { useProduct } from '../hooks/use-product';
+type Props = {
+  id: number;
+};
 
-export function ProductDetailScreen({ id }: { id: number }) {
+export function ProductDetailScreen({ id }: Props) {
   const { spacing } = useTheme();
   const { data: product, isPending, error, refetch } = useProduct(id);
 

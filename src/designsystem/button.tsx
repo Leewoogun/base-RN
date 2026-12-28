@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
+import { useTheme } from '@/theme';
 
 import { Text } from './text';
 

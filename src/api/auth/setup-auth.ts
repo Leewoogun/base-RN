@@ -1,5 +1,5 @@
-import { ApiError, configureAuth, queryClient } from '@/shared/api';
-import { useSession } from '@/shared/session';
+import { ApiError, configureAuth, queryClient } from '@/api/client';
+import { useSession } from '@/session';
 
 import { refreshTokens } from './auth-api';
 

@@ -1,10 +1,18 @@
+import { create as createHttp, isAxiosError, isCancel } from 'axios';
 import type { ZodType } from 'zod';
 
-import { env } from '@/shared/config/env';
+import { env } from '@/config/env';
 
 import { ApiError } from './api-error';
 
-const TIMEOUT_MS = 15_000;
+export const http = createHttp({
+  baseURL: env.apiUrl,
+  timeout: 15_000,
+  // 상태 코드는 아래에서 직접 판단하므로 4xx, 5xx에서도 예외를 던지지 않게 한다.
+  validateStatus: () => true,
+  // 타임아웃을 ETIMEDOUT으로 구분한다. 기본값은 연결 중단과 같은 코드다.
+  transitional: { clarifyTimeoutError: true },
+});
 
 type RequestOptions<T> = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -24,7 +32,7 @@ type AuthConfig = {
   onSessionExpired: () => Promise<void>;
 };
 
-type RawResponse = { status: number; text: string };
+type RawResponse = { status: number; data: unknown };
 
 let authConfig: AuthConfig | null = null;
 let refreshing: { token: string | null; promise: Promise<string> } | null = null;
@@ -87,54 +95,27 @@ function refreshOnce(auth: AuthConfig, token: string | null): Promise<string> {
 
 async function send(options: RequestOptions<unknown>, token: string | null): Promise<RawResponse> {
   const { method = 'GET', path, query, body, signal } = options;
-  const controller = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, TIMEOUT_MS);
-  const abort = () => controller.abort();
-  if (signal?.aborted) abort();
-  signal?.addEventListener('abort', abort);
-
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
-
   try {
-    const response = await fetch(buildUrl(path, query), {
+    const { status, data } = await http.request<unknown>({
       method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: controller.signal,
+      url: path,
+      params: query,
+      data: body,
+      signal,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
-    return { status: response.status, text: await response.text() };
+    return { status, data };
   } catch (error) {
-    if (timedOut) throw new ApiError('timeout', { cause: error });
-    if (signal?.aborted) throw error; // 호출자가 취소한 요청은 에러로 바꾸지 않는다.
-    throw new ApiError('network', { cause: error });
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', abort);
+    if (isCancel(error)) throw error; // 호출자가 취소한 요청은 에러로 바꾸지 않는다.
+    // Axios 에러에는 비밀번호와 토큰이 담긴 요청 정보가 있으므로 코드만 남긴다.
+    const cause = isAxiosError(error) ? error.code : error;
+    throw new ApiError(cause === 'ETIMEDOUT' ? 'timeout' : 'network', { cause });
   }
 }
 
-function buildUrl(path: string, query: RequestOptions<unknown>['query'] = {}) {
-  const search = Object.entries(query)
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
-    .join('&');
-  return `${env.apiUrl}${path}${search ? `?${search}` : ''}`;
-}
-
-function parse<T>({ status, text }: RawResponse, schema: ZodType<T>): T {
-  let json: unknown;
-  try {
-    json = text === '' ? undefined : JSON.parse(text);
-  } catch (error) {
-    throw new ApiError('validation', { status, cause: error });
-  }
-  const result = schema.safeParse(json);
+// JSON 파싱은 Axios가 끝냈다. 여기서는 데이터가 예상한 모양인지 검사한다.
+function parse<T>({ status, data }: RawResponse, schema: ZodType<T>): T {
+  const result = schema.safeParse(data === '' ? undefined : data);
   if (!result.success) throw new ApiError('validation', { status, cause: result.error });
   return result.data;
 }

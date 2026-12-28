@@ -1,4 +1,4 @@
-import { ApiError } from '@/shared/api';
+import { ApiError } from '@/api/client';
 
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {

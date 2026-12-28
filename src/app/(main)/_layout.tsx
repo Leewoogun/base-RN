@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { LogoutButton } from '@/features/auth';
-import { useTheme } from '@/shared/theme';
+import { useTheme } from '@/theme';
 
 export default function MainLayout() {
   const { colors } = useTheme();

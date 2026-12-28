@@ -1,6 +1,7 @@
 # base-RN 템플릿 설계
 
 - 작성일: 2026-12-24
+- 수정일: 2026-12-28 (공통 폴더를 `src/` 바로 아래로 이동, 서버 데이터를 `src/api`로 통합, Axios 사용)
 - 상태: 승인됨
 
 ## 1. 목적
@@ -11,7 +12,7 @@
 
 - clone 후 `npm install`과 development build만으로 예시 앱이 Android와 iOS에서 실행된다.
 - 앱 이름, 번들 ID, scheme을 `app.config.ts` 한 파일에서 바꿀 수 있다.
-- 예시 기능(`products`)은 기능 폴더, 해당 라우트 파일, 관련 테스트만 지우면 제거된다.
+- 예시 기능(`products`)은 기능 폴더, `src/api/products`, 해당 라우트 파일, 관련 테스트만 지우면 제거된다.
 - 의존 방향을 어긴 import는 `npm run lint`에서 에러가 된다.
 - `npm run typecheck`, `npm run lint`, `npm test`가 모두 통과한다.
 
@@ -27,7 +28,7 @@
 | 라우팅 | Expo Router |
 | 서버 상태 | TanStack Query |
 | 전역 상태 | Zustand |
-| API | `fetch` 기반 자체 클라이언트 |
+| API | Axios를 감싼 자체 클라이언트 |
 | 검증 | Zod |
 | 폼 | React Hook Form + Zod |
 | 토큰 저장 | expo-secure-store |
@@ -55,21 +56,23 @@ src/
       products/[id].tsx   # 상품 상세
   features/
     auth/
-      api/  hooks/  components/  screens/  types.ts  index.ts
+      components/  screens/  types.ts  index.ts
     products/
-      api/  hooks/  components/  screens/  types.ts  index.ts
-  shared/
-    api/                  # HTTP 클라이언트, ApiError, QueryClient
-    session/              # 토큰 저장과 로그인 상태
-    theme/                # 토큰, ThemeProvider, useTheme
-    ui/                   # 공통 컴포넌트
-    config/               # 환경 변수 읽기와 검증
-    utils/
+      components/  screens/  index.ts
+  api/                    # 서버 데이터. 화면이 아니라 리소스 기준으로 나눈다
+    client/               # HTTP 클라이언트, ApiError, QueryClient
+    auth/                 # 로그인과 갱신 호출, useLogin, useLogout, 인증 연결
+    products/             # 상품 호출, 조회 키와 훅, 타입
+  session/                # 토큰 저장과 로그인 상태
+  theme/                  # 토큰, ThemeProvider, useTheme
+  designsystem/           # 공통 컴포넌트
+  config/                 # 환경 변수 읽기와 검증
+  utils/
 ```
 
 ### 의존 규칙 (ESLint로 강제)
 
-1. 의존 방향은 `app → features → shared`이다. 역방향은 금지한다.
+1. 의존 방향은 `app → features → 공통 폴더`이다. 역방향은 금지한다. `src`에서 `app`과 `features`를 뺀 모든 폴더가 공통 폴더다.
 2. 기능끼리는 서로 import하지 않는다. 두 기능을 엮는 일은 `app`이 맡는다.
 3. 기능 외부에서는 `@/features/<name>`(`index.ts`)만 import한다. 내부 경로는 금지한다.
 4. 같은 기능 안에서는 상대 경로를 쓴다.
@@ -79,31 +82,36 @@ src/
 
 ## 4. 구성 요소
 
-### shared/api
+### api/client
 
 - `apiClient.request({ method, path, query, body, schema, auth })`: base URL 결합, JSON 직렬화, 타임아웃(15초), access token 첨부, 응답 Zod 검증을 한다. `auth` 기본값은 `true`이며, 로그인과 토큰 갱신 요청은 `false`로 보낸다.
-- `configureAuth({ getAccessToken, refresh, onSessionExpired })`: 인증 동작을 주입받는다. `app/_layout.tsx`가 `session`과 `auth` 기능을 연결하므로 `shared`는 `auth`를 모른다.
+- `configureAuth({ getAccessToken, refresh, onSessionExpired })`: 인증 동작을 주입받는다. `api/auth`의 `setupAuth()`가 `session`과 토큰 갱신을 연결하고 `app/_layout.tsx`가 앱 시작 시 한 번 호출하므로, `api/client`는 `api/auth`를 모른다.
+- Axios 에러에는 비밀번호와 토큰이 든 요청 정보가 있으므로 `ApiError`에는 에러 코드만 남긴다.
 
-### shared/session
+### api/auth, api/products
+
+리소스마다 호출 함수(`*-api.ts`), TanStack Query 훅(`*-queries.ts`), 타입을 함께 둔다. 여러 기능이 같은 데이터를 써도 기능끼리 import할 필요가 없다. `api/auth`는 `useLogin()`, `useLogout()`, 토큰 갱신을, `api/products`는 `useProducts()`, `useProduct()`를 제공한다.
+
+### session
 
 - Zustand store. 상태는 `restoring | signedOut | signedIn`이다.
 - 토큰은 expo-secure-store에 저장하고, 메모리에는 현재 토큰을 둔다.
 - `restore()`, `signIn(tokens)`, `updateTokens(tokens)`, `signOut()`을 제공한다.
 - 저장소 읽기에 실패하면 `signedOut`으로 처리한다.
 
-### shared/theme
+### theme
 
 - `colors`(light/dark), `spacing`, `radius`, `typography` 토큰을 정의한다.
 - 시스템 설정에 따라 라이트/다크를 고른다. 앱 안의 수동 전환은 제공하지 않는다.
 - 컴포넌트는 색상을 직접 쓰지 않고 `useTheme()`으로 꺼낸다.
 
-### shared/ui
+### designsystem
 
 `Text`, `Button`, `TextField`, `Screen`, `LoadingView`, `ErrorView`(재시도 버튼), `EmptyView`. 이 외의 컴포넌트는 필요한 프로젝트에서 추가한다.
 
 ### features/auth
 
-아이디/비밀번호 로그인 화면, `useLogin()`, 토큰 갱신 함수, 로그아웃을 제공한다.
+아이디/비밀번호 로그인 화면과 로그아웃 버튼을 제공한다.
 
 ### features/products
 
@@ -113,7 +121,7 @@ src/
 
 ### 조회
 
-Screen → `useProducts()` → TanStack Query → 기능의 API 함수 → `apiClient` → Zod 검증 → 화면
+Screen → `useProducts()` → TanStack Query → `api/products`의 호출 함수 → `apiClient` → Zod 검증 → 화면
 
 서버 데이터는 TanStack Query에만 둔다. Zustand에 복사하지 않는다.
 

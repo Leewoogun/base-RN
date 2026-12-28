@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
-import { Button, Text, TextField } from '@/shared/ui';
+import { useTheme } from '@/theme';
+import { Button, Text, TextField } from '@/designsystem';
 
 import { type LoginForm as FormValues, loginFormSchema } from '../types';
 

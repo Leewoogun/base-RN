@@ -1,5 +1,7 @@
 # base-RN 템플릿 Implementation Plan
 
+> **참고:** 최초 구현 당시의 기록이다. 이후 `src/shared`를 없애고 Axios를 도입하는 등 구조가 바뀌었다. 현재 구조는 설계 문서와 `README.md`를 본다.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** clone해서 새 앱을 바로 시작할 수 있는 React Native 템플릿을 만든다.

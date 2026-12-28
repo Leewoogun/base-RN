@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { ApiError } from '@/shared/api';
+import { ApiError } from '@/api/client';
+import { getProducts } from '@/api/products/products-api';
 
-import { getProducts } from '../api/products-api';
 import { ProductListScreen } from './product-list-screen';
 
-jest.mock('../api/products-api');
+jest.mock('@/api/products/products-api');
 const getProductsMock = jest.mocked(getProducts);
 
 const product = (id: number) => ({

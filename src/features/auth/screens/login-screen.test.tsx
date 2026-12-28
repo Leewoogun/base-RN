@@ -1,14 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
-import { ApiError } from '@/shared/api';
-import { useSession } from '@/shared/session';
+import { login } from '@/api/auth/auth-api';
+import { ApiError } from '@/api/client';
+import { useSession } from '@/session';
 
-import { login } from '../api/auth-api';
 import { LoginScreen } from './login-screen';
 
 jest.mock('expo-secure-store');
-jest.mock('../api/auth-api');
+jest.mock('@/api/auth/auth-api');
 const loginMock = jest.mocked(login);
 
 async function renderScreen() {

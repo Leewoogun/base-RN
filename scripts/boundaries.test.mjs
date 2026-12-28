@@ -4,9 +4,12 @@ import { test } from 'node:test';
 import { ESLint } from 'eslint';
 
 const eslint = new ESLint();
-const features = readdirSync('src/features', { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
+const listDirs = (dir) =>
+  readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+const features = listDirs('src/features');
+const commonDirs = listDirs('src').filter((name) => name !== 'app' && name !== 'features');
 
 async function brokenRules(filePath, importPath) {
   const [result] = await eslint.lintText(`import '${importPath}';\n`, { filePath });
@@ -15,8 +18,12 @@ async function brokenRules(filePath, importPath) {
 
 const PATHS = 'import/no-restricted-paths';
 
-test('shared → features 금지', async () => {
-  assert.deepEqual(await brokenRules('src/shared/ui/x.ts', '@/features/auth'), [PATHS]);
+test('공통 폴더 → features, app 금지', async () => {
+  assert.ok(commonDirs.length > 0);
+  for (const dir of commonDirs) {
+    assert.deepEqual(await brokenRules(`src/${dir}/x.ts`, '@/features/auth'), [PATHS], dir);
+    assert.deepEqual(await brokenRules(`src/${dir}/x.ts`, '@/app/_layout'), [PATHS], dir);
+  }
 });
 
 test('features → app 금지', async () => {
@@ -36,13 +43,13 @@ test('app에서 기능 내부 경로 금지', async () => {
 
 test('허용된 방향은 통과', async () => {
   assert.deepEqual(await brokenRules('src/app/x.ts', '@/features/auth'), []);
-  assert.deepEqual(await brokenRules('src/features/auth/x.ts', '@/shared/ui'), []);
+  assert.deepEqual(await brokenRules('src/features/auth/x.ts', '@/designsystem'), []);
   assert.deepEqual(await brokenRules('src/features/auth/x.ts', './types'), []);
 });
 
 test('any 타입 금지', async () => {
   const [result] = await eslint.lintText('export const x: any = 1;\n', {
-    filePath: 'src/shared/x.ts',
+    filePath: 'src/designsystem/x.ts',
   });
   assert.deepEqual(
     result.messages.map((m) => m.ruleId),

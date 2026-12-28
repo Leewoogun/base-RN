@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
+import { useTheme } from '@/theme';
 
 import { Text } from './text';
 

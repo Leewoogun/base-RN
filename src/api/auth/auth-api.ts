@@ -1,17 +1,17 @@
 import { z } from 'zod';
 
-import { apiClient } from '@/shared/api';
-import type { Tokens } from '@/shared/session';
+import { apiClient } from '@/api/client';
+import type { Tokens } from '@/session';
 
-import type { LoginForm } from '../types';
+import type { LoginCredentials } from './types';
 
 const tokensSchema = z.object({ accessToken: z.string(), refreshToken: z.string() });
 
-export function login(form: LoginForm): Promise<Tokens> {
+export function login(credentials: LoginCredentials): Promise<Tokens> {
   return apiClient.request({
     method: 'POST',
     path: '/auth/login',
-    body: form,
+    body: credentials,
     schema: tokensSchema,
     auth: false,
   });

@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '@/shared/theme';
-import { Text } from '@/shared/ui';
-
-import type { Product } from '../types';
+import type { Product } from '@/api/products';
+import { useTheme } from '@/theme';
+import { Text } from '@/designsystem';
 
 type Props = { product: Product; onPress: () => void };
 

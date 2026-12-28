@@ -1,8 +1,7 @@
 import { Pressable } from 'react-native';
 
-import { Text } from '@/shared/ui';
-
-import { useLogout } from '../hooks/use-logout';
+import { useLogout } from '@/api/auth';
+import { Text } from '@/designsystem';
 
 export function LogoutButton() {
   const { mutate, isPending } = useLogout();

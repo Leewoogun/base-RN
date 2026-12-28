@@ -4,11 +4,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { setupAuth } from '@/features/auth';
-import { queryClient } from '@/shared/api';
-import { useSession } from '@/shared/session';
-import { ThemeProvider } from '@/shared/theme';
-import { ErrorView } from '@/shared/ui';
+import { setupAuth } from '@/api/auth';
+import { queryClient } from '@/api/client';
+import { useSession } from '@/session';
+import { ThemeProvider } from '@/theme';
+import { ErrorView } from '@/designsystem';
 
 SplashScreen.preventAutoHideAsync();
 setupAuth();

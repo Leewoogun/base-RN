@@ -1,7 +1,9 @@
+import type { InternalAxiosRequestConfig } from 'axios';
 import { z } from 'zod';
 
-import { apiClient, queryClient } from '@/shared/api';
-import { useSession } from '@/shared/session';
+import { apiClient, queryClient } from '@/api/client';
+import { http } from '@/api/client/api-client';
+import { useSession } from '@/session';
 
 import { setupAuth } from './setup-auth';
 
@@ -11,22 +13,23 @@ const old = { accessToken: 'old', refreshToken: 'r1' };
 const next = { accessToken: 'new', refreshToken: 'r2' };
 const reply = (status: number, body: unknown = {}) => ({
   status,
-  text: async () => JSON.stringify(body),
+  data: JSON.stringify(body),
+  statusText: '',
+  headers: {},
 });
-const fetchMock = jest.fn();
+const adapter = jest.fn();
 const request = () => apiClient.request({ path: '/me', schema: z.object({}) });
 
 function onRefresh(handler: () => unknown) {
-  fetchMock.mockImplementation(async (url: string, init: RequestInit) => {
-    if (url.endsWith('/auth/refresh')) return handler();
-    const { Authorization } = init.headers as Record<string, string>;
-    return reply(Authorization === 'Bearer new' ? 200 : 401);
+  adapter.mockImplementation(async (config: InternalAxiosRequestConfig) => {
+    if (config.url === '/auth/refresh') return handler();
+    return reply(config.headers.Authorization === 'Bearer new' ? 200 : 401);
   });
 }
 
 beforeEach(() => {
-  fetchMock.mockReset();
-  globalThis.fetch = fetchMock;
+  adapter.mockReset();
+  http.defaults.adapter = adapter;
   useSession.setState({ status: 'signedIn', tokens: old });
   setupAuth();
 });

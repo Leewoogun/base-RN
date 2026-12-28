@@ -1,6 +1,6 @@
 import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
-import { type Theme, useTheme } from '@/shared/theme';
+import { type Theme, useTheme } from '@/theme';
 
 type Props = RNTextProps & {
   variant?: keyof Theme['typography'];

@@ -3,11 +3,15 @@ const path = require('node:path');
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 
-const featuresDir = path.join(__dirname, 'src/features');
-const features = fs
-  .readdirSync(featuresDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name);
+const listDirs = (dir) =>
+  fs
+    .readdirSync(path.join(__dirname, dir), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+
+const features = listDirs('src/features');
+// app과 features를 뺀 src의 모든 폴더는 공통 코드다. 새 폴더를 만들어도 규칙이 자동 적용된다.
+const commonDirs = listDirs('src').filter((name) => name !== 'app' && name !== 'features');
 
 module.exports = defineConfig([
   expoConfig,
@@ -25,11 +29,11 @@ module.exports = defineConfig([
         {
           basePath: __dirname,
           zones: [
-            {
-              target: './src/shared',
+            ...commonDirs.map((name) => ({
+              target: `./src/${name}`,
               from: ['./src/features', './src/app'],
-              message: 'shared는 features와 app을 import할 수 없습니다.',
-            },
+              message: '공통 코드는 features와 app을 import할 수 없습니다.',
+            })),
             {
               target: './src/features',
               from: './src/app',
