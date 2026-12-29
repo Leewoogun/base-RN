@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { apiClient, queryClient } from '@/api/client';
 import { http } from '@/api/client/api-client';
+import { addFavorite, getFavorites } from '@/database/favorites/favorites-dao';
 import { useSession } from '@/session';
 
 import { setupAuth } from './setup-auth';
@@ -41,12 +42,14 @@ test('갱신한 토큰 두 개를 모두 세션에 저장한다', async () => {
   expect(useSession.getState().tokens).toEqual(next);
 });
 
-test('갱신이 거부되면 로그아웃하고 캐시를 지운다', async () => {
+test('갱신이 거부되면 로그아웃하고 캐시와 즐겨찾기를 지운다', async () => {
+  await addFavorite({ id: 1, title: '', description: '', price: 1, thumbnail: '' });
   queryClient.setQueryData(['private'], 1);
   onRefresh(() => reply(403));
   await expect(request()).rejects.toMatchObject({ kind: 'client' });
   expect(useSession.getState().status).toBe('signedOut');
   expect(queryClient.getQueryData(['private'])).toBeUndefined();
+  expect(await getFavorites()).toEqual([]);
 });
 
 test('갱신 중에 로그아웃하면 새 토큰을 버린다', async () => {

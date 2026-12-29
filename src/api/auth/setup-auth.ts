@@ -1,13 +1,14 @@
 import { ApiError, configureAuth, queryClient } from '@/api/client';
+import { clearFavorites } from '@/database/favorites';
 import { useSession } from '@/session';
 
 import { refreshTokens } from './auth-api';
 
-/** 토큰과 서버 데이터 캐시를 함께 지운다. */
+/** 토큰, 서버 데이터 캐시, 기기에 저장한 사용자 데이터를 함께 지운다. */
 export async function endSession() {
   const cleared = useSession.getState().signOut();
   queryClient.clear();
-  await cleared;
+  await Promise.all([cleared, clearFavorites()]);
 }
 
 /** 공통 API 클라이언트에 이 앱의 인증 방식을 연결한다. 앱 시작 시 한 번 호출한다. */

@@ -20,6 +20,7 @@
 | Zod | kotlinx.serialization + 값 검증 | 데이터가 예상한 모양인지 확인 |
 | React Hook Form | 폼 전용 상태 홀더 | 입력값과 에러 관리 |
 | expo-secure-store | Keystore로 암호화한 저장소 | 토큰 보관 |
+| expo-sqlite | Room의 바탕인 SQLite | 기기에 데이터 저장 |
 | `useTheme()` (직접 작성) | `MaterialTheme` | 색상, 간격, 글자 크기 |
 | expo-image | Coil | 이미지 로딩과 캐시 |
 | Jest + Testing Library | JUnit + MockK + Compose UI Test | 테스트 |
@@ -223,6 +224,19 @@ type Product = z.infer<typeof productSchema>; // data class를 따로 쓰지 않
 ### expo-secure-store
 
 토큰을 암호화해서 저장합니다. Android는 Keystore, iOS는 Keychain을 이용합니다. 토큰처럼 작은 비밀 값에만 쓰고, 큰 데이터나 일반 설정값은 넣지 않습니다.
+
+### expo-sqlite
+
+폰에 데이터를 저장하는 로컬 DB입니다. 네이티브 코드는 라이브러리에 들어 있어서 TypeScript만 쓰면 됩니다. 즐겨찾기가 예시입니다.
+
+| Room | 여기서는 |
+|---|---|
+| `RoomDatabase` | `src/database/client/database.ts` |
+| `@Entity`, `Migration` | `src/database/client/migrations.ts`의 SQL |
+| `@Dao` | `src/database/favorites/favorites-dao.ts` |
+| `Flow`로 변경 감지 | `useFavorites()`로 조회하고, 바꾼 뒤 `invalidateQueries`로 다시 읽음 |
+
+**다른 점:** Room은 SQL을 컴파일할 때 검사하지만 여기서는 실행해야 틀린 것을 압니다. 그래서 테스트가 실제 SQLite로 SQL을 실행합니다.
 
 ## 5. 입력과 디자인
 

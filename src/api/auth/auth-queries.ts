@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 
+import { clearFavorites } from '@/database/favorites';
 import { useSession } from '@/session';
 
 import { login } from './auth-api';
@@ -9,7 +10,12 @@ import type { LoginCredentials } from './types';
 export function useLogin() {
   const signIn = useSession((state) => state.signIn);
   return useMutation({
-    mutationFn: async (credentials: LoginCredentials) => signIn(await login(credentials)),
+    mutationFn: async (credentials: LoginCredentials) => {
+      const tokens = await login(credentials);
+      // 토큰이 손상돼 로그아웃 절차 없이 풀린 경우에도 이전 사용자의 데이터가 남지 않게 한다.
+      await clearFavorites();
+      await signIn(tokens);
+    },
   });
 }
 

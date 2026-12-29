@@ -1,7 +1,7 @@
 # base-RN 템플릿 설계
 
 - 작성일: 2026-12-24
-- 수정일: 2026-12-28 (공통 폴더를 `src/` 바로 아래로 이동, 서버 데이터를 `src/api`로 통합, Axios 사용)
+- 수정일: 2026-12-28 (공통 폴더를 `src/` 바로 아래로 이동, 서버 데이터를 `src/api`로 통합, Axios 사용, 즐겨찾기 예시와 로컬 DB 추가)
 - 상태: 승인됨
 
 ## 1. 목적
@@ -32,6 +32,7 @@
 | 검증 | Zod |
 | 폼 | React Hook Form + Zod |
 | 토큰 저장 | expo-secure-store |
+| 로컬 DB | expo-sqlite |
 | 스타일 | StyleSheet + 자체 테마 토큰 |
 | 테스트 | Jest(jest-expo), React Native Testing Library |
 | 코드 품질 | ESLint, Prettier |
@@ -53,16 +54,22 @@ src/
     (main)/
       _layout.tsx
       index.tsx           # 상품 목록
+      favorites.tsx       # 즐겨찾기 목록
       products/[id].tsx   # 상품 상세
   features/
     auth/
       components/  screens/  types.ts  index.ts
     products/
       components/  screens/  index.ts
+    favorites/
+      components/  screens/  index.ts
   api/                    # 서버 데이터. 화면이 아니라 리소스 기준으로 나눈다
     client/               # HTTP 클라이언트, ApiError, QueryClient
     auth/                 # 로그인과 갱신 호출, useLogin, useLogout, 인증 연결
     products/             # 상품 호출, 조회 키와 훅, 타입
+  database/               # 기기에 저장하는 데이터
+    client/               # DB 연결, 테이블 버전 관리
+    favorites/            # SQL, 훅, 타입
   session/                # 토큰 저장과 로그인 상태
   theme/                  # 토큰, ThemeProvider, useTheme
   designsystem/           # 공통 컴포넌트
@@ -117,6 +124,13 @@ src/
 
 상품 목록(당겨서 새로고침, 무한 스크롤)과 상세 화면으로 조회 패턴을 보여주는 예시다.
 
+### features/favorites, database
+
+- 상품 상세의 하트 버튼과 즐겨찾기 목록으로 로컬 저장 패턴을 보여주는 예시다. 하트 버튼은 `app`이 상품 상세의 헤더에 넣는다.
+- 목록에 필요한 상품 정보를 함께 저장하므로 오프라인에서도 목록이 보인다. 상세는 서버에서 조회한다.
+- 테이블 버전은 `PRAGMA user_version`으로 관리하고, 실행하지 않은 항목만 한 트랜잭션에서 실행한다.
+- 로그아웃, 세션 만료, 로그인 때 즐겨찾기를 지워 다른 사용자에게 보이지 않게 한다. 서버에 저장하지 않으므로 복구되지 않는다.
+
 ## 5. 데이터 흐름
 
 ### 조회
@@ -140,7 +154,7 @@ Screen → `useProducts()` → TanStack Query → `api/products`의 호출 함�
 5. 서버가 갱신을 거부하면(4xx) 세션 만료로 처리한다. 네트워크 오류, 타임아웃, 5xx로 실패하면 로그인 상태를 유지하고 에러만 전달한다.
 6. 갱신 중에 로그아웃했다면 갱신 결과를 버린다.
 
-세션 만료와 로그아웃은 토큰과 Query 캐시를 모두 지우고 `(auth)`로 이동한다.
+세션 만료와 로그아웃은 토큰, Query 캐시, 즐겨찾기를 모두 지우고 `(auth)`로 이동한다.
 
 ## 6. 에러 처리
 
@@ -177,6 +191,8 @@ Screen → `useProducts()` → TanStack Query → `api/products`의 호출 함�
 - `session`: 복원, 로그인, 로그아웃, 저장소 읽기 실패
 - 로그인 화면: 입력 검증, 성공, 실패 메시지
 - 상품 목록: 로딩, 성공, 빈 목록, 에러 후 재시도
+- DB: 새로 설치와 업데이트, 실패 시 되돌리기, 즐겨찾기 SQL(Node의 SQLite로 실제 실행)
+- 즐겨찾기: 추가와 해제, 오프라인 목록, 저장 실패 안내
 - ESLint 경계 규칙: 금지된 import 예시가 실제로 에러가 되는지 확인
 
 자동 테스트와 별도로 Android와 iOS에서 development build를 실행해 로그인, 목록, 상세, 로그아웃을 확인한다. iOS 로컬 빌드에는 CocoaPods 설치가 필요하다.

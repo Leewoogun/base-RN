@@ -1,13 +1,18 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { Product } from '@/api/products';
 import { useTheme } from '@/theme';
-import { Text } from '@/designsystem';
 
-type Props = { product: Product; onPress: () => void };
+import { Text } from './text';
 
-export function ProductListItem({ product, onPress }: Props) {
+type Props = {
+  title: string;
+  caption: string;
+  imageUrl: string;
+  onPress: () => void;
+};
+
+export function ListItem({ title, caption, imageUrl, onPress }: Props) {
   const { colors, radius, spacing } = useTheme();
   return (
     <Pressable
@@ -23,11 +28,11 @@ export function ProductListItem({ product, onPress }: Props) {
         },
       ]}
     >
-      <Image source={product.thumbnail} style={styles.image} contentFit="contain" />
+      <Image source={imageUrl} style={styles.image} contentFit="contain" />
       <View style={styles.body}>
-        <Text numberOfLines={2}>{product.title}</Text>
+        <Text numberOfLines={2}>{title}</Text>
         <Text variant="label" color="textMuted">
-          ${product.price.toFixed(2)}
+          {caption}
         </Text>
       </View>
     </Pressable>

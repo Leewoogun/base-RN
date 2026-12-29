@@ -3,10 +3,8 @@ import { ActivityIndicator, FlatList } from 'react-native';
 
 import { useProducts } from '@/api/products';
 import { useTheme } from '@/theme';
-import { Button, EmptyView, ErrorView, LoadingView, Screen } from '@/designsystem';
+import { Button, EmptyView, ErrorView, ListItem, LoadingView, Screen } from '@/designsystem';
 import { getErrorMessage } from '@/utils/error-message';
-
-import { ProductListItem } from '../components/product-list-item';
 
 type Props = { onSelectProduct: (id: number) => void };
 
@@ -41,7 +39,12 @@ export function ProductListScreen({ onSelectProduct }: Props) {
         data={products.data}
         keyExtractor={(product) => String(product.id)}
         renderItem={({ item }) => (
-          <ProductListItem product={item} onPress={() => onSelectProduct(item.id)} />
+          <ListItem
+            title={item.title}
+            caption={`$${item.price.toFixed(2)}`}
+            imageUrl={item.thumbnail}
+            onPress={() => onSelectProduct(item.id)}
+          />
         )}
         contentContainerStyle={{ flexGrow: 1, gap: spacing.sm, padding: spacing.md }}
         refreshing={refreshing}

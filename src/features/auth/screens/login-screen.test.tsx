@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 
 import { login } from '@/api/auth/auth-api';
 import { ApiError } from '@/api/client';
+import { addFavorite, getFavorites } from '@/database/favorites/favorites-dao';
 import { useSession } from '@/session';
 
 import { LoginScreen } from './login-screen';
@@ -39,12 +40,14 @@ test('비어 있으면 안내하고 요청하지 않는다', async () => {
   expect(loginMock).not.toHaveBeenCalled();
 });
 
-test('성공하면 로그인 상태가 된다', async () => {
+test('성공하면 이전 즐겨찾기를 지우고 로그인 상태가 된다', async () => {
+  await addFavorite({ id: 1, title: '', description: '', price: 1, thumbnail: '' });
   loginMock.mockResolvedValue({ accessToken: 'a', refreshToken: 'r' });
   await renderScreen();
   await submit('emilys', 'emilyspass');
   await waitFor(() => expect(useSession.getState().status).toBe('signedIn'));
   expect(loginMock).toHaveBeenCalledWith({ username: 'emilys', password: 'emilyspass' });
+  expect(await getFavorites()).toEqual([]);
 });
 
 test.each([

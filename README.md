@@ -33,6 +33,7 @@ npm run android   # 또는 npm run ios
 src/app           라우트와 조립
 src/features      기능별 화면과 화면 전용 컴포넌트
 src/api           서버 데이터. client/(API 클라이언트, 에러, 조회 캐시 설정)와 리소스별 폴더(호출, 조회 훅, 타입)
+src/database      기기에 저장하는 데이터(SQLite). client/(연결, 테이블 버전 관리)와 데이터별 폴더(SQL, 훅, 타입)
 src/session       토큰 저장과 로그인 상태
 src/theme         색상, 간격, 글자 크기
 src/designsystem  공통 컴포넌트 (디자인 시스템)
@@ -52,11 +53,15 @@ src/utils         기타 공통 함수
 3. 밖에서 쓸 화면만 `index.ts`에서 export합니다.
 4. `src/app/(main)/`에 라우트 파일을 만들어 화면을 연결합니다.
 
+기기에만 저장할 데이터는 `src/database/client/migrations.ts`의 `MIGRATIONS` 맨 뒤에 테이블을 추가하고, `src/database/<이름>/`에 `<이름>-dao.ts`(SQL)와 `<이름>-queries.ts`(훅)를 만듭니다. 사용자별 데이터라면 `src/api/auth/`에서 `clearFavorites()`를 부르는 두 곳(로그아웃, 로그인)에 삭제를 함께 추가합니다.
+
 ## 새 프로젝트 시작
 
 1. clone한 뒤 remote를 바꿉니다: `git remote set-url origin <새 저장소 주소>`
 2. `app.config.ts`의 `APP` 블록과 `package.json`의 `name`을 바꿉니다.
 3. `.env.example`과 `.env`의 `EXPO_PUBLIC_API_URL`을 바꿉니다.
 4. 로그인 API가 다르면 `src/api/auth/auth-api.ts`를 고칩니다.
-5. 예시를 지웁니다: `src/features/products/`, `src/api/products/`, `src/app/(main)/products/`를 삭제하고, `src/app/(main)/index.tsx`를 새 첫 화면으로 바꾸고, `src/app/(main)/_layout.tsx`에서 상품 화면 설정을 지웁니다.
+5. 예시를 지웁니다.
+   - 즐겨찾기: `src/features/favorites/`, `src/database/favorites/`, `src/app/(main)/favorites.tsx`를 삭제합니다. `MIGRATIONS`에서 `favorites` 테이블을 빼고, `src/api/auth/`의 `clearFavorites()` 호출과 관련 테스트, `src/app/(main)/`에서 즐겨찾기를 쓰는 부분을 지웁니다. 로컬 DB가 필요 없으면 `src/database/`, `__mocks__/expo-sqlite.ts`, `expo-sqlite`도 지웁니다.
+   - 상품: `src/features/products/`, `src/api/products/`, `src/app/(main)/products/`를 삭제하고, `src/app/(main)/index.tsx`를 새 첫 화면으로 바꾸고, `src/app/(main)/_layout.tsx`에서 상품 화면 설정을 지웁니다.
 6. `npm run prebuild:dev` 후 `npm run android`로 확인합니다.
