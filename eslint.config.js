@@ -13,6 +13,14 @@ const features = listDirs('src/features');
 // app과 features를 뺀 src의 모든 폴더는 공통 코드다. 새 폴더를 만들어도 규칙이 자동 적용된다.
 const commonDirs = listDirs('src').filter((name) => name !== 'app' && name !== 'features');
 
+const lambda = ':matches(ArrowFunctionExpression, FunctionExpression)';
+const untypedLambda = [
+  `${lambda} > :matches(Identifier, ObjectPattern, ArrayPattern, RestElement).params:not([typeAnnotation])`,
+  `${lambda} > AssignmentPattern.params > .left:not([typeAnnotation])`,
+].join(', ');
+const queryResultKeys =
+  '/^(data|error|status|isPending|isLoading|isFetching|isSuccess|isError|refetch|fetchNextPage|hasNextPage|isFetchingNextPage|mutate|mutateAsync)$/';
+
 module.exports = defineConfig([
   expoConfig,
   { ignores: ['node_modules/**', '.expo/**', 'ios/**', 'android/**', 'dist/**'] },
@@ -22,7 +30,37 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
-    rules: { '@typescript-eslint/no-explicit-any': 'error' },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: untypedLambda,
+          message: '람다 매개변수에 타입을 적으세요. 예: (product: Product) => product.id',
+        },
+        {
+          selector: `VariableDeclarator[init.callee.name=/^use[A-Z]/] > ObjectPattern > Property[key.name=${queryResultKeys}]`,
+          message:
+            '조회 결과를 풀지 말고 통째로 받으세요. 예: const productQuery = useProduct(id); productQuery.data',
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^@/(api/(?!client$)|database)',
+              message: '화면은 api나 database를 직접 부르지 않습니다. @/hooks의 훅을 쓰세요.',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     files: ['src/**/*.{ts,tsx}'],

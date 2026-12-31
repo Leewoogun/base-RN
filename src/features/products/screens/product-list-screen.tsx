@@ -31,6 +31,14 @@ export function ProductListScreen({ onSelectProduct }: Props) {
     }
   };
 
+  const renderFooter = () => {
+    if (productsQuery.isFetchingNextPage) return <ActivityIndicator />;
+    if (productsQuery.isFetchNextPageError) {
+      return <Button title="더 불러오기" onPress={() => productsQuery.fetchNextPage()} />;
+    }
+    return undefined;
+  };
+
   if (productsQuery.isPending) return <LoadingView />;
   if (!productsQuery.data) {
     return (
@@ -60,13 +68,7 @@ export function ProductListScreen({ onSelectProduct }: Props) {
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={<EmptyView message="상품이 없어요." />}
-        ListFooterComponent={
-          productsQuery.isFetchingNextPage ? (
-            <ActivityIndicator />
-          ) : productsQuery.isFetchNextPageError ? (
-            <Button title="더 불러오기" onPress={() => productsQuery.fetchNextPage()} />
-          ) : undefined
-        }
+        ListFooterComponent={renderFooter()}
       />
     </Screen>
   );

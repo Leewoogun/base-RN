@@ -163,10 +163,11 @@ class ProductViewModel(private val repo: ProductRepository) : ViewModel() {
 ```
 
 ```tsx
-const { data, isPending, error, refetch } = useQuery({
+const productQuery = useQuery({
   queryKey: ['products', 'detail', id], // 캐시의 키
   queryFn: () => getProduct(id), // suspend 함수 자리
 });
+// productQuery.data, productQuery.isPending, productQuery.error, productQuery.refetch()
 ```
 
 | 용어 | 뜻 |
@@ -185,7 +186,7 @@ const { data, isPending, error, refetch } = useQuery({
 
 | 안드로이드 | Zustand |
 |---|---|
-| `sessionManager.state.map { it.status }.collectAsStateWithLifecycle()` | `useSession((state) => state.status)` |
+| `sessionManager.state.map { it.status }.collectAsStateWithLifecycle()` | `useSession((state: SessionState) => state.status)` |
 | `sessionManager.state.value` | `useSession.getState()` |
 | `_state.update { it.copy(...) }` | `set({ ... })` |
 

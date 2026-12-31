@@ -26,6 +26,7 @@ export function Button({
 }: Props) {
   const { colors, radius, spacing } = useTheme();
   const inactive = loading || disabled;
+  const pressedOpacity = (pressed: boolean) => (pressed ? 0.8 : 1);
   const contentColor = variant === 'primary' ? 'onPrimary' : 'primary';
   return (
     <Pressable
@@ -40,7 +41,7 @@ export function Button({
           backgroundColor: variant === 'primary' ? colors.primary : 'transparent',
           borderRadius: radius.md,
           paddingHorizontal: spacing.md,
-          opacity: inactive ? 0.5 : pressed ? 0.8 : 1,
+          opacity: inactive ? 0.5 : pressedOpacity(pressed),
         },
       ]}
     >

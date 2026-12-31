@@ -50,6 +50,9 @@ tests             테스트. src와 같은 폴더 구조
 - 기능 밖에서는 `@/features/<이름>`으로 공개된 것만 씁니다.
 - 데이터는 화면이 아니라 리소스 기준으로 나눕니다. 모델은 `src/models/`, 서버 호출은 `src/api/<리소스>/`, 훅은 `src/hooks/`에 둡니다. 여러 기능이 같은 데이터를 써도 기능끼리 import할 필요가 없고, 조회 키(`queryKey`)가 훅 파일 한 곳에 모입니다.
 - 화면은 `api`나 `database`의 함수를 직접 부르지 않고 훅을 씁니다.
+- 람다 매개변수에는 타입을 적고, 조회 결과는 풀지 않고 `productQuery.data`처럼 씁니다.
+
+의존 방향과 위의 코드 규칙은 `npm run lint`가 검사합니다.
 
 ## 기능 추가
 
@@ -81,6 +84,19 @@ const granted = await ensurePermission({
 });
 if (granted) openCamera();
 ```
+
+## Claude Code
+
+`CLAUDE.md`에 규칙이, `.claude/`에 작업별 스킬과 검토 에이전트가 있습니다. 평소처럼 요청하면 맞는 스킬이 쓰이고, 직접 부를 수도 있습니다.
+
+| 스킬              | 하는 일                                |
+| ----------------- | -------------------------------------- |
+| `/explain`        | 개념과 코드를 안드로이드에 비유해 설명 |
+| `/feature`        | 새 기능을 모델부터 화면, 테스트까지    |
+| `/modify-feature` | 기존 기능과 구조 수정                  |
+| `/bugfix`         | 오류 원인 찾기와 수정                  |
+| `/verify-feature` | 검사와 검토                            |
+| `/new-project`    | 템플릿으로 새 앱 시작                  |
 
 ## CI
 

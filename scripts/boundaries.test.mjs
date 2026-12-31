@@ -47,6 +47,48 @@ test('허용된 방향은 통과', async () => {
   assert.deepEqual(await brokenRules('src/features/auth/x.ts', './login-form-schema'), []);
 });
 
+test('features에서 api, database 직접 사용 금지', async () => {
+  const file = 'src/features/auth/x.ts';
+  assert.deepEqual(await brokenRules(file, '@/api/auth'), ['no-restricted-imports']);
+  assert.deepEqual(await brokenRules(file, '@/database/client'), ['no-restricted-imports']);
+  assert.deepEqual(await brokenRules(file, '@/api/client'), []);
+  assert.deepEqual(await brokenRules(file, '@/hooks/use-auth'), []);
+});
+
+async function brokenSyntax(code) {
+  const [result] = await eslint.lintText(`${code}\n`, { filePath: 'src/designsystem/x.ts' });
+  return result.messages.filter((m) => m.ruleId === 'no-restricted-syntax').length;
+}
+
+test('람다 매개변수 타입 필수', async () => {
+  for (const code of [
+    'export const f = (a) => a;',
+    'export const f = ({ a }) => a;',
+    'export const f = ([a]) => a;',
+    'export const f = (...a) => a;',
+    'export const f = (a = 1) => a;',
+    'export const f = [1].map(function (a) { return a; });',
+  ]) {
+    assert.equal(await brokenSyntax(code), 1, code);
+  }
+  for (const code of [
+    'export const f = () => 1;',
+    'export const f = (a: number) => a;',
+    'export const f = ({ a }: { a: number }) => a;',
+    'export const f = (a: number = 1) => a;',
+    'export const f = (...a: number[]) => a;',
+  ]) {
+    assert.equal(await brokenSyntax(code), 0, code);
+  }
+});
+
+test('조회 결과 구조분해 금지', async () => {
+  assert.equal(await brokenSyntax('const { data: product, isPending } = useProduct(1);'), 2);
+  assert.equal(await brokenSyntax('const { mutate } = useLogin();'), 1);
+  assert.equal(await brokenSyntax('const productQuery = useProduct(1);'), 0);
+  assert.equal(await brokenSyntax('const { spacing } = useTheme();'), 0);
+});
+
 test('any 타입 금지', async () => {
   const [result] = await eslint.lintText('export const x: any = 1;\n', {
     filePath: 'src/designsystem/x.ts',
