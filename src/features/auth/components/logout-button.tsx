@@ -1,16 +1,16 @@
 import { Pressable } from 'react-native';
 
-import { useLogout } from '@/api/auth';
+import { useLogout } from '@/hooks/use-auth';
 import { Text } from '@/designsystem';
 
 export function LogoutButton() {
-  const { mutate, isPending } = useLogout();
+  const logout = useLogout();
   return (
     <Pressable
       accessibilityRole="button"
-      disabled={isPending}
+      disabled={logout.isPending}
       hitSlop={12}
-      onPress={() => mutate()}
+      onPress={() => logout.mutate()}
     >
       <Text variant="label" color="primary">
         로그아웃

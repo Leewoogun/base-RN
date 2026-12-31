@@ -5,8 +5,7 @@ import { login } from '@/api/auth/auth-api';
 import { ApiError } from '@/api/client';
 import { addFavorite, getFavorites } from '@/database/favorites/favorites-dao';
 import { useSession } from '@/session';
-
-import { LoginScreen } from './login-screen';
+import { LoginScreen } from '@/features/auth/screens/login-screen';
 
 jest.mock('expo-secure-store');
 jest.mock('@/api/auth/auth-api');
@@ -53,7 +52,7 @@ test('성공하면 이전 즐겨찾기를 지우고 로그인 상태가 된다',
 test.each([
   [ApiError.fromStatus(400), '아이디 또는 비밀번호가 올바르지 않아요.'],
   [new ApiError('network'), '네트워크 연결을 확인해 주세요.'],
-])('실패하면 이유를 보여준다', async (error, message) => {
+])('실패하면 이유를 보여준다', async (error: ApiError, message: string) => {
   loginMock.mockRejectedValue(error);
   await renderScreen();
   await submit('a', 'b');

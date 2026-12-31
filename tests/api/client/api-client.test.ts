@@ -1,8 +1,8 @@
 import { AxiosError, CanceledError, type InternalAxiosRequestConfig } from 'axios';
 import { z } from 'zod';
 
-import { apiClient, configureAuth, http } from './api-client';
-import { ApiError } from './api-error';
+import { apiClient, configureAuth, http } from '@/api/client/api-client';
+import { ApiError, type ApiErrorKind } from '@/api/client/api-error';
 
 const schema = z.object({ ok: z.boolean() });
 const adapter = jest.fn();
@@ -12,7 +12,7 @@ const reply = (status: number, body: unknown = { ok: true }) => ({
   statusText: '',
   headers: {},
 });
-const get = (extra = {}) => apiClient.request({ path: '/x', schema, ...extra });
+const get = (extra: object = {}) => apiClient.request({ path: '/x', schema, ...extra });
 
 let token: string | null;
 const refresh = jest.fn<Promise<string>, []>();
@@ -49,12 +49,12 @@ describe('요청과 에러 변환', () => {
     [400, 'client'],
     [404, 'client'],
     [500, 'server'],
-  ])('%i → %s', async (status, kind) => {
+  ])('%i → %s', async (status: number, kind: string) => {
     adapter.mockResolvedValue(reply(status));
     await expect(get()).rejects.toMatchObject({ kind, status });
   });
 
-  test.each([{ ok: 'no' }, '<html>'])('스키마와 다르면 validation', async (body) => {
+  test.each([{ ok: 'no' }, '<html>'])('스키마와 다르면 validation', async (body: unknown) => {
     adapter.mockResolvedValue(reply(200, body));
     await expect(get()).rejects.toMatchObject({ kind: 'validation' });
   });
@@ -86,7 +86,7 @@ describe('요청과 에러 변환', () => {
   test('호출자가 취소하면 ApiError로 바꾸지 않는다', async () => {
     adapter.mockImplementation(
       (config: InternalAxiosRequestConfig) =>
-        new Promise((_resolve, reject) => {
+        new Promise((_resolve: (value: unknown) => void, reject: (reason: Error) => void) => {
           config.signal?.addEventListener?.('abort', () => reject(new CanceledError()));
         }),
     );
@@ -132,7 +132,7 @@ describe('토큰 갱신', () => {
 
   test.each(['network', 'timeout', 'server'] as const)(
     '갱신이 %s로 실패하면 세션을 유지한다',
-    async (kind) => {
+    async (kind: ApiErrorKind) => {
       adapter.mockResolvedValue(reply(401));
       refresh.mockRejectedValue(new ApiError(kind));
       await expect(get()).rejects.toMatchObject({ kind });

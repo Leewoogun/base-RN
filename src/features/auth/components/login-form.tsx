@@ -1,11 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
+import {
+  Controller,
+  type ControllerFieldState,
+  type ControllerRenderProps,
+  useForm,
+} from 'react-hook-form';
 import { View } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { Button, Text, TextField } from '@/designsystem';
 
-import { type LoginForm as FormValues, loginFormSchema } from '../types';
+import { type LoginForm as FormValues, loginFormSchema } from '../login-form-schema';
+
+type FieldRenderProps<Name extends keyof FormValues> = {
+  field: ControllerRenderProps<FormValues, Name>;
+  fieldState: ControllerFieldState;
+};
 
 type Props = {
   onSubmit: (values: FormValues) => void;
@@ -25,7 +35,7 @@ export function LoginForm({ onSubmit, loading, errorMessage }: Props) {
       <Controller
         control={control}
         name="username"
-        render={({ field, fieldState }) => (
+        render={({ field, fieldState }: FieldRenderProps<'username'>) => (
           <TextField
             label="아이디"
             autoCapitalize="none"
@@ -41,7 +51,7 @@ export function LoginForm({ onSubmit, loading, errorMessage }: Props) {
       <Controller
         control={control}
         name="password"
-        render={({ field, fieldState }) => (
+        render={({ field, fieldState }: FieldRenderProps<'password'>) => (
           <TextField
             label="비밀번호"
             secureTextEntry

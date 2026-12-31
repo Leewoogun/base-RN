@@ -6,7 +6,7 @@ export default function FavoriteListRoute() {
   const router = useRouter();
   return (
     <FavoriteListScreen
-      onSelectProduct={(id) =>
+      onSelectProduct={(id: number) =>
         router.push({ pathname: '/products/[id]', params: { id: String(id) } })
       }
     />

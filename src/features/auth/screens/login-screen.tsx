@@ -1,12 +1,13 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 
-import { useLogin } from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { useLogin } from '@/hooks/use-auth';
 import { useTheme } from '@/theme';
 import { Screen, Text } from '@/designsystem';
 import { getErrorMessage } from '@/utils/error-message';
 
 import { LoginForm } from '../components/login-form';
+import type { LoginForm as FormValues } from '../login-form-schema';
 
 function loginErrorMessage(error: unknown) {
   const rejected =
@@ -16,7 +17,7 @@ function loginErrorMessage(error: unknown) {
 
 export function LoginScreen() {
   const { spacing } = useTheme();
-  const { mutate, isPending, error } = useLogin();
+  const login = useLogin();
 
   return (
     <Screen edges={['top', 'bottom', 'left', 'right']}>
@@ -32,9 +33,9 @@ export function LoginScreen() {
             로그인
           </Text>
           <LoginForm
-            loading={isPending}
-            errorMessage={error ? loginErrorMessage(error) : undefined}
-            onSubmit={(values) => mutate(values)}
+            loading={login.isPending}
+            errorMessage={login.error ? loginErrorMessage(login.error) : undefined}
+            onSubmit={(loginForm: FormValues) => login.mutate(loginForm)}
           />
         </ScrollView>
       </KeyboardAvoidingView>

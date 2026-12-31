@@ -1,18 +1,18 @@
-import { Alert, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { useProduct } from '@/api/products';
-import { useAddFavorite, useIsFavorite, useRemoveFavorite } from '@/database/favorites';
-import { Text } from '@/designsystem';
+import { useAddFavorite, useIsFavorite, useRemoveFavorite } from '@/hooks/use-favorites';
+import { useProduct } from '@/hooks/use-products';
+import { showToast, Text } from '@/designsystem';
 
 type Props = {
   productId: number;
 };
 
-const showError = () => Alert.alert('즐겨찾기를 바꾸지 못했어요. 다시 시도해 주세요.');
+const showError = () => showToast('즐겨찾기를 바꾸지 못했어요. 다시 시도해 주세요.');
 
 export function FavoriteButton({ productId }: Props) {
-  const { data: product } = useProduct(productId);
-  const { data: isFavorite } = useIsFavorite(productId);
+  const product = useProduct(productId).data;
+  const isFavorite = useIsFavorite(productId).data;
   const add = useAddFavorite();
   const remove = useRemoveFavorite();
 

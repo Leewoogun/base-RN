@@ -1,2 +1,1 @@
-export { productKeys, useProduct, useProducts } from './products-queries';
-export type { Product, ProductPage } from './types';
+export { getProduct, getProducts } from './products-api';

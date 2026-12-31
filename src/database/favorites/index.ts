@@ -1,8 +1,1 @@
-export { clearFavorites } from './favorites-dao';
-export {
-  useAddFavorite,
-  useFavorites,
-  useIsFavorite,
-  useRemoveFavorite,
-} from './favorites-queries';
-export type { Favorite } from './types';
+export { addFavorite, clearFavorites, getFavorites, removeFavorite } from './favorites-dao';

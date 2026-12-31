@@ -6,7 +6,7 @@ export default function ProductListRoute() {
   const router = useRouter();
   return (
     <ProductListScreen
-      onSelectProduct={(id) =>
+      onSelectProduct={(id: number) =>
         router.push({ pathname: '/products/[id]', params: { id: String(id) } })
       }
     />

@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { addFavorite, getFavorites, removeFavorite } from './favorites-dao';
+import { addFavorite, getFavorites, removeFavorite } from '@/database/favorites';
+import type { Favorite } from '@/models/favorite';
 
 const favoritesQuery = queryOptions({
   queryKey: ['favorites'],
@@ -17,7 +18,7 @@ export function useFavorites() {
 export function useIsFavorite(id: number) {
   return useQuery({
     ...favoritesQuery,
-    select: (favorites) => favorites.some((favorite) => favorite.id === id),
+    select: (favorites: Favorite[]) => favorites.some((favorite: Favorite) => favorite.id === id),
   });
 }
 

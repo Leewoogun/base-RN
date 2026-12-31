@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { useSession } from './session-store';
+import { useSession } from '@/session/session-store';
 
 jest.mock('expo-secure-store');
 const store = jest.mocked(SecureStore);
@@ -21,11 +21,14 @@ test.each([
   ['없음', () => Promise.resolve(null)],
   ['손상됨', () => Promise.resolve('{"broken"')],
   ['읽기 실패', () => Promise.reject(new Error('keystore'))],
-])('토큰이 %s이면 로그아웃 상태가 된다', async (_name, load) => {
-  store.getItemAsync.mockImplementation(load);
-  await useSession.getState().restore();
-  expect(useSession.getState()).toMatchObject({ status: 'signedOut', tokens: null });
-});
+])(
+  '토큰이 %s이면 로그아웃 상태가 된다',
+  async (_name: string, load: () => Promise<string | null>) => {
+    store.getItemAsync.mockImplementation(load);
+    await useSession.getState().restore();
+    expect(useSession.getState()).toMatchObject({ status: 'signedOut', tokens: null });
+  },
+);
 
 test('로그인하면 저장하고 로그아웃하면 지운다', async () => {
   await useSession.getState().signIn(tokens);
@@ -40,7 +43,7 @@ test('로그인하면 저장하고 로그아웃하면 지운다', async () => {
 test('저장이 늦게 끝나도 로그아웃의 삭제가 마지막에 실행된다', async () => {
   const calls: string[] = [];
   store.setItemAsync.mockImplementation(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await new Promise((resolve: (value: unknown) => void) => setTimeout(resolve, 10));
     calls.push('save');
   });
   store.deleteItemAsync.mockImplementation(async () => {

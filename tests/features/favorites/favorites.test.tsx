@@ -1,13 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
 
 import { ApiError } from '@/api/client';
 import { getProduct } from '@/api/products/products-api';
 import { clearFavorites } from '@/database/favorites';
 import * as dao from '@/database/favorites/favorites-dao';
-
-import { FavoriteButton, FavoriteListScreen } from '.';
+import { ToastHost } from '@/designsystem';
+import { FavoriteButton, FavoriteListScreen } from '@/features/favorites';
 
 jest.mock('@/api/products/products-api');
 const getProductMock = jest.mocked(getProduct);
@@ -31,6 +30,7 @@ async function renderBoth() {
     <QueryClientProvider client={client}>
       <FavoriteButton productId={1} />
       <FavoriteListScreen onSelectProduct={onSelectProduct} />
+      <ToastHost />
     </QueryClientProvider>,
   );
 }
@@ -71,7 +71,6 @@ test('상품 정보가 없으면 추가할 수 없다', async () => {
 });
 
 test('저장에 실패하면 알려준다', async () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   await renderBoth();
   const add = await button('즐겨찾기 추가');
   await (
@@ -80,6 +79,6 @@ test('저장에 실패하면 알려준다', async () => {
     "CREATE TRIGGER fail BEFORE INSERT ON favorites BEGIN SELECT RAISE(ABORT, 'fail'); END",
   );
   await fireEvent.press(add);
-  await screen.findByRole('button', { name: '즐겨찾기 추가', disabled: false });
-  expect(alert).toHaveBeenCalled();
+  expect(await screen.findByText('즐겨찾기를 바꾸지 못했어요. 다시 시도해 주세요.')).toBeTruthy();
+  expect(await button('즐겨찾기 추가')).toBeTruthy();
 });

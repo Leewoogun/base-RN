@@ -1,9 +1,8 @@
 import { z } from 'zod';
 
 import { apiClient } from '@/api/client';
+import type { LoginCredentials } from '@/models/login-credentials';
 import type { Tokens } from '@/session';
-
-import type { LoginCredentials } from './types';
 
 const tokensSchema = z.object({ accessToken: z.string(), refreshToken: z.string() });
 

@@ -1,6 +1,5 @@
 import { getDatabase } from '@/database/client';
-
-import type { Favorite } from './types';
+import type { Favorite } from '@/models/favorite';
 
 export async function getFavorites(): Promise<Favorite[]> {
   const db = await getDatabase();

@@ -5,8 +5,7 @@ import { apiClient, queryClient } from '@/api/client';
 import { http } from '@/api/client/api-client';
 import { addFavorite, getFavorites } from '@/database/favorites/favorites-dao';
 import { useSession } from '@/session';
-
-import { setupAuth } from './setup-auth';
+import { setupAuth } from '@/api/auth/setup-auth';
 
 jest.mock('expo-secure-store');
 

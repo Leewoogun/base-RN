@@ -255,6 +255,15 @@ type Product = z.infer<typeof productSchema>; // data class를 따로 쓰지 않
 
 새 프로젝트에서는 `tokens.ts`의 값만 바꾸면 전체 디자인에 반영됩니다. 바뀌지 않는 스타일은 `StyleSheet.create`에, 테마 값은 컴포넌트 안에서 `useTheme()`으로 넣습니다.
 
+### 다이얼로그, 토스트, 권한
+
+| 안드로이드 | 이 템플릿 |
+|---|---|
+| `Toast.makeText(...).show()` | `showToast('저장했어요')` |
+| `AlertDialog`와 버튼 콜백 | `await showDialog({ ... })`가 `true`/`false`를 돌려줌 |
+| `AndroidManifest.xml`의 권한 선언 | `app.config.ts`의 `plugins` |
+| `checkSelfPermission` → 권한 요청 → 거부 시 설정으로 안내 | `await ensurePermission({ ... })` |
+
 ## 6. 품질
 
 | 안드로이드 | 여기서는 |
@@ -276,14 +285,14 @@ type Product = z.infer<typeof productSchema>; // data class를 따로 쓰지 않
 | 순서 | 파일 | 안드로이드로 치면 |
 |---|---|---|
 | 1. 입력 검증 | `login-form.tsx` | Composable + 폼 상태 |
-| 2. 로그인 요청 | `auth-queries.ts`의 `useLogin` | `viewModel.login()` |
+| 2. 로그인 요청 | `src/hooks/use-auth.ts`의 `useLogin` | `viewModel.login()` |
 | 3. API 호출 | `auth-api.ts` → `api-client.ts` | Retrofit 서비스 → OkHttp |
 | 4. 토큰 저장 | `session-store.ts` | `SessionManager` + 암호화 저장소 |
 | 5. 화면 전환 | `src/app/_layout.tsx` | `NavHost`가 상태를 보고 그래프 교체 |
 
 ## 읽는 순서
 
-1. `src/features/products/`와 `src/api/products/`: 조회 화면과 그 데이터
+1. `src/features/products/`, `src/hooks/use-products.ts`, `src/api/products/`, `src/models/product.ts`: 조회 화면과 그 데이터
 2. `src/app/`: 화면 연결 방식
 3. `src/features/auth/`: 폼과 등록 요청
 4. `src/api/client/api-client.ts`: 가장 복잡한 코드이므로 마지막에

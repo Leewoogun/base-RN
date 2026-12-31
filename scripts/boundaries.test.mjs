@@ -44,7 +44,7 @@ test('app에서 기능 내부 경로 금지', async () => {
 test('허용된 방향은 통과', async () => {
   assert.deepEqual(await brokenRules('src/app/x.ts', '@/features/auth'), []);
   assert.deepEqual(await brokenRules('src/features/auth/x.ts', '@/designsystem'), []);
-  assert.deepEqual(await brokenRules('src/features/auth/x.ts', './types'), []);
+  assert.deepEqual(await brokenRules('src/features/auth/x.ts', './login-form-schema'), []);
 });
 
 test('any 타입 금지', async () => {

@@ -3,8 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ApiError } from '@/api/client';
 import { getProducts } from '@/api/products/products-api';
-
-import { ProductListScreen } from './product-list-screen';
+import { ProductListScreen } from '@/features/products/screens/product-list-screen';
 
 jest.mock('@/api/products/products-api');
 const getProductsMock = jest.mocked(getProducts);

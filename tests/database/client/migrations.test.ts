@@ -1,6 +1,6 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 
-import { migrate, MIGRATIONS } from './migrations';
+import { migrate, MIGRATIONS } from '@/database/client/migrations';
 
 const version = async (db: Awaited<ReturnType<typeof openDatabaseAsync>>) =>
   (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))?.user_version;

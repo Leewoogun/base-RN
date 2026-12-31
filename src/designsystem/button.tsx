@@ -1,4 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  type PressableStateCallbackType,
+  StyleSheet,
+} from 'react-native';
 
 import { useTheme } from '@/theme';
 
@@ -7,13 +12,21 @@ import { Text } from './text';
 type Props = {
   title: string;
   onPress: () => void;
+  variant?: 'primary' | 'secondary';
   loading?: boolean;
   disabled?: boolean;
 };
 
-export function Button({ title, onPress, loading = false, disabled = false }: Props) {
+export function Button({
+  title,
+  onPress,
+  variant = 'primary',
+  loading = false,
+  disabled = false,
+}: Props) {
   const { colors, radius, spacing } = useTheme();
   const inactive = loading || disabled;
+  const contentColor = variant === 'primary' ? 'onPrimary' : 'primary';
   return (
     <Pressable
       accessibilityRole="button"
@@ -21,10 +34,10 @@ export function Button({ title, onPress, loading = false, disabled = false }: Pr
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={({ pressed }: PressableStateCallbackType) => [
         styles.container,
         {
-          backgroundColor: colors.primary,
+          backgroundColor: variant === 'primary' ? colors.primary : 'transparent',
           borderRadius: radius.md,
           paddingHorizontal: spacing.md,
           opacity: inactive ? 0.5 : pressed ? 0.8 : 1,
@@ -32,9 +45,9 @@ export function Button({ title, onPress, loading = false, disabled = false }: Pr
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={colors.onPrimary} />
+        <ActivityIndicator color={colors[contentColor]} />
       ) : (
-        <Text variant="label" color="onPrimary">
+        <Text variant="label" color={contentColor}>
           {title}
         </Text>
       )}

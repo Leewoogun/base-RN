@@ -1,14 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 
+import { endSession, login } from '@/api/auth';
 import { clearFavorites } from '@/database/favorites';
-import { useSession } from '@/session';
-
-import { login } from './auth-api';
-import { endSession } from './setup-auth';
-import type { LoginCredentials } from './types';
+import type { LoginCredentials } from '@/models/login-credentials';
+import { type SessionState, useSession } from '@/session';
 
 export function useLogin() {
-  const signIn = useSession((state) => state.signIn);
+  const signIn = useSession((state: SessionState) => state.signIn);
   return useMutation({
     mutationFn: async (credentials: LoginCredentials) => {
       const tokens = await login(credentials);

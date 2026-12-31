@@ -1,6 +1,5 @@
 import { apiClient } from '@/api/client';
-
-import { type Product, type ProductPage, productPageSchema, productSchema } from './types';
+import { type Product, type ProductPage, productPageSchema, productSchema } from '@/models/product';
 
 const PAGE_SIZE = 20;
 const FIELDS = 'id,title,description,price,thumbnail';

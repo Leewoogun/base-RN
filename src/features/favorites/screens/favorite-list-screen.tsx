@@ -1,6 +1,7 @@
-import { FlatList } from 'react-native';
+import { FlatList, type ListRenderItemInfo } from 'react-native';
 
-import { useFavorites } from '@/database/favorites';
+import { useFavorites } from '@/hooks/use-favorites';
+import type { Favorite } from '@/models/favorite';
 import { EmptyView, ErrorView, ListItem, LoadingView, Screen } from '@/designsystem';
 import { useTheme } from '@/theme';
 
@@ -10,19 +11,21 @@ type Props = {
 
 export function FavoriteListScreen({ onSelectProduct }: Props) {
   const { spacing } = useTheme();
-  const { data: favorites, isPending, refetch } = useFavorites();
+  const favoritesQuery = useFavorites();
 
-  if (isPending) return <LoadingView />;
-  if (!favorites) {
-    return <ErrorView message="즐겨찾기를 불러오지 못했어요." onRetry={() => refetch()} />;
+  if (favoritesQuery.isPending) return <LoadingView />;
+  if (!favoritesQuery.data) {
+    return (
+      <ErrorView message="즐겨찾기를 불러오지 못했어요." onRetry={() => favoritesQuery.refetch()} />
+    );
   }
 
   return (
     <Screen>
       <FlatList
-        data={favorites}
-        keyExtractor={(favorite) => String(favorite.id)}
-        renderItem={({ item }) => (
+        data={favoritesQuery.data}
+        keyExtractor={(favorite: Favorite) => String(favorite.id)}
+        renderItem={({ item }: ListRenderItemInfo<Favorite>) => (
           <ListItem
             title={item.title}
             caption={`$${item.price.toFixed(2)}`}

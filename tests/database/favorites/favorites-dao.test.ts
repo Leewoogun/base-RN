@@ -1,4 +1,9 @@
-import { addFavorite, clearFavorites, getFavorites, removeFavorite } from './favorites-dao';
+import {
+  addFavorite,
+  clearFavorites,
+  getFavorites,
+  removeFavorite,
+} from '@/database/favorites/favorites-dao';
 
 const favorite = (id: number) => ({
   id,

@@ -1,3 +1,2 @@
-export { useLogin, useLogout } from './auth-queries';
+export { login } from './auth-api';
 export { endSession, setupAuth } from './setup-auth';
-export type { LoginCredentials } from './types';

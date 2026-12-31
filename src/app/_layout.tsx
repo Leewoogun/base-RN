@@ -6,9 +6,9 @@ import { useEffect } from 'react';
 
 import { setupAuth } from '@/api/auth';
 import { queryClient } from '@/api/client';
-import { useSession } from '@/session';
+import { type SessionState, useSession } from '@/session';
 import { ThemeProvider } from '@/theme';
-import { ErrorView } from '@/designsystem';
+import { DialogHost, ErrorView, ToastHost } from '@/designsystem';
 
 SplashScreen.preventAutoHideAsync();
 setupAuth();
@@ -25,8 +25,8 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 
 export default function RootLayout() {
-  const status = useSession((state) => state.status);
-  const restore = useSession((state) => state.restore);
+  const status = useSession((state: SessionState) => state.status);
+  const restore = useSession((state: SessionState) => state.restore);
 
   useEffect(() => {
     restore();
@@ -50,6 +50,8 @@ export default function RootLayout() {
             <Stack.Screen name="(auth)" />
           </Stack.Protected>
         </Stack>
+        <ToastHost />
+        <DialogHost />
       </ThemeProvider>
     </QueryClientProvider>
   );

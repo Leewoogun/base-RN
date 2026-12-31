@@ -12,13 +12,13 @@
 
 - clone 후 `npm install`과 development build만으로 예시 앱이 Android와 iOS에서 실행된다.
 - 앱 이름, 번들 ID, scheme을 `app.config.ts` 한 파일에서 바꿀 수 있다.
-- 예시 기능(`products`)은 기능 폴더, `src/api/products`, 해당 라우트 파일, 관련 테스트만 지우면 제거된다.
+- 예시 기능(`products`)은 기능 폴더, `src/api/products`, `src/hooks/use-products.ts`, `src/models/product.ts`, 해당 라우트 파일, 관련 테스트만 지우면 제거된다.
 - 의존 방향을 어긴 import는 `npm run lint`에서 에러가 된다.
 - `npm run typecheck`, `npm run lint`, `npm test`가 모두 통과한다.
 
 ### 범위 밖
 
-푸시 알림, 다국어, 분석/크래시 수집, 소셜 로그인, CI/CD, 회원가입, 오프라인 캐시 영속화, 웹 지원.
+푸시 알림, 다국어, 분석/크래시 수집, 소셜 로그인, 앱 빌드와 배포 자동화, 개별 기기 권한, 회원가입, 오프라인 캐시 영속화, 웹 지원.
 
 ## 2. 기술 스택
 
@@ -58,21 +58,24 @@ src/
       products/[id].tsx   # 상품 상세
   features/
     auth/
-      components/  screens/  types.ts  index.ts
+      components/  screens/  <모델>.ts  index.ts
     products/
       components/  screens/  index.ts
     favorites/
       components/  screens/  index.ts
-  api/                    # 서버 데이터. 화면이 아니라 리소스 기준으로 나눈다
+  api/                    # 서버 호출. 화면이 아니라 리소스 기준으로 나눈다
     client/               # HTTP 클라이언트, ApiError, QueryClient
-    auth/                 # 로그인과 갱신 호출, useLogin, useLogout, 인증 연결
-    products/             # 상품 호출, 조회 키와 훅, 타입
+    auth/                 # 로그인과 갱신 호출, 인증 연결
+    products/             # 상품 호출
   database/               # 기기에 저장하는 데이터
     client/               # DB 연결, 테이블 버전 관리
-    favorites/            # SQL, 훅, 타입
+    favorites/            # SQL
+  models/                 # 데이터 모델 (zod 스키마와 타입)
+  hooks/                  # 데이터 훅과 조회 키 (use-products, use-favorites, use-auth)
   session/                # 토큰 저장과 로그인 상태
   theme/                  # 토큰, ThemeProvider, useTheme
-  designsystem/           # 공통 컴포넌트
+  designsystem/           # 공통 컴포넌트, 다이얼로그와 토스트
+  permissions/            # 권한 요청과 설정 화면 안내
   config/                 # 환경 변수 읽기와 검증
   utils/
 ```
@@ -83,7 +86,7 @@ src/
 2. 기능끼리는 서로 import하지 않는다. 두 기능을 엮는 일은 `app`이 맡는다.
 3. 기능 외부에서는 `@/features/<name>`(`index.ts`)만 import한다. 내부 경로는 금지한다.
 4. 같은 기능 안에서는 상대 경로를 쓴다.
-5. `src/app`의 라우트 파일은 화면 연결과 파라미터 전달만 한다. 비즈니스 로직과 테스트 파일을 두지 않는다.
+5. `src/app`의 라우트 파일은 화면 연결과 파라미터 전달만 한다. 비즈니스 로직을 두지 않는다. 테스트는 `src`가 아니라 `tests/`에 같은 폴더 구조로 둔다.
 
 경로 alias는 `@/* → src/*` 하나만 둔다.
 
@@ -95,9 +98,9 @@ src/
 - `configureAuth({ getAccessToken, refresh, onSessionExpired })`: 인증 동작을 주입받는다. `api/auth`의 `setupAuth()`가 `session`과 토큰 갱신을 연결하고 `app/_layout.tsx`가 앱 시작 시 한 번 호출하므로, `api/client`는 `api/auth`를 모른다.
 - Axios 에러에는 비밀번호와 토큰이 든 요청 정보가 있으므로 `ApiError`에는 에러 코드만 남긴다.
 
-### api/auth, api/products
+### api/auth, api/products, models, hooks
 
-리소스마다 호출 함수(`*-api.ts`), TanStack Query 훅(`*-queries.ts`), 타입을 함께 둔다. 여러 기능이 같은 데이터를 써도 기능끼리 import할 필요가 없다. `api/auth`는 `useLogin()`, `useLogout()`, 토큰 갱신을, `api/products`는 `useProducts()`, `useProduct()`를 제공한다.
+호출 함수는 `api/<리소스>/*-api.ts`, 모델은 `models/`, TanStack Query 훅은 `hooks/use-<리소스>.ts`에 둔다. 모두 공통 폴더라서 여러 기능이 같은 데이터를 써도 기능끼리 import할 필요가 없다. `hooks/use-auth.ts`는 `useLogin()`, `useLogout()`을, `hooks/use-products.ts`는 `useProducts()`, `useProduct()`를 제공하고, 토큰 갱신은 `api/auth`가 맡는다.
 
 ### session
 
@@ -135,7 +138,7 @@ src/
 
 ### 조회
 
-Screen → `useProducts()` → TanStack Query → `api/products`의 호출 함수 → `apiClient` → Zod 검증 → 화면
+Screen → `useProducts()` (`hooks`) → TanStack Query → `api/products`의 호출 함수 → `apiClient` → Zod 검증 → 화면
 
 서버 데이터는 TanStack Query에만 둔다. Zustand에 복사하지 않는다.
 
